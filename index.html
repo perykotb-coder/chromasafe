@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChromaSafe · لون الأمان</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic/700.css">
+<style>
+:root{
+  /* purple scale — the product's own colour, from lightest to deepest */
+  --p-50:#F7F3FB; --p-100:#F0E7F9; --p-200:#E0CEF2; --p-300:#C9A9E6;
+  --p-400:#A96FD6; --p-500:#8B43C2; --p-600:#7527AC; --p-700:#5C1E88;
+  --p-800:#3F1462; --p-900:#250A3C;
+  --ink:#1B0A2B; --ink-2:#2C1343; --ink-3:#45245F;
+  --bg:#F4F1F8; --card:#FFFFFF; --line:#E9E2F0; --line-2:#D8CCE6;
+  --text:#22122E; --muted:#6B5B7B;
+  --brand:var(--p-600); --brand-dark:var(--p-700); --brand-soft:var(--p-100);
+  --red:#D12A5E; --purple:#8B3FB0; --blue:#2F62C4;
+  --ok:#0F7A58; --warn:#9C7408; --mid:#C2561B; --bad:#A3201F;
+  --rc:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;background:#0D0516;color:var(--text);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.stage{min-height:100vh;display:flex;align-items:stretch;justify-content:center}
+.lede{display:none}
+@media (min-width:1000px){
+  .stage{gap:60px;align-items:center;padding:48px 40px}
+  .lede{display:block;max-width:430px;color:#F1EAF7}
+  .lede .mark{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .lede .mark .sp{width:40px;height:40px;border-radius:11px;background:linear-gradient(140deg,var(--p-400),var(--p-600) 48%,var(--p-800))}
+  .lede .mark b{font-size:21px;font-weight:600;letter-spacing:-.3px}
+  .lede h1{font-size:44px;line-height:1.16;font-weight:600;margin:0 0 18px;letter-spacing:-.6px;white-space:pre-line}
+  .lede p{font-size:16.5px;line-height:1.8;color:#BBA7CE;font-weight:300;margin:0 0 28px;max-width:40ch}
+  .scaleRow{display:flex;gap:10px}
+  .scaleRow div{flex:1;border-radius:12px;padding:13px 12px;background:#2A1240;border:1px solid #432560}
+  .scaleRow i{display:block;height:5px;border-radius:3px;margin-bottom:10px}
+  .scaleRow b{display:block;font-size:14px;font-weight:600;color:#F1EAF7}
+  .scaleRow span{font-size:12px;color:#AE97C6;font-weight:300}
+}
+.app{width:100%;max-width:430px;background:var(--bg);display:flex;flex-direction:column;min-height:100vh;position:relative;overflow:hidden}
+@media (min-width:1000px){.app{min-height:0;height:min(900px,94vh);border-radius:26px;box-shadow:0 40px 90px rgba(0,0,0,.55)}}
+
+.hdr{background:var(--ink);color:#fff;padding:16px 18px 0;flex:0 0 auto}
+.hdr .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .sp{width:30px;height:30px;border-radius:9px;background:linear-gradient(140deg,var(--p-400),var(--p-600) 48%,var(--p-800));flex:0 0 auto}
+.brand b{font-size:16.5px;font-weight:600;letter-spacing:-.2px;display:block;line-height:1.15}
+.brand span{font-size:10.5px;font-weight:300;color:#A68CC0;letter-spacing:.3px}
+.lang{font-family:inherit;font-size:12px;font-weight:600;color:#E6D9F3;background:#361A4E;border:1px solid #4E2A6B;
+  padding:7px 12px;border-radius:999px;cursor:pointer;letter-spacing:.3px}
+.lang:hover{background:#44215F}
+.rail{height:3px;background:linear-gradient(90deg,var(--p-400),var(--p-500) 35%,var(--p-700) 75%,var(--p-900))}
+
+.body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-bottom:6px}
+.view{display:none;padding:18px 16px 22px}
+.view.on{display:block}
+.step{display:flex;align-items:center;gap:9px;margin:0 0 10px}
+.step i{width:21px;height:21px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;font-style:normal;flex:0 0 auto}
+.step h2{font-size:17px;font-weight:600;margin:0;letter-spacing:-.2px}
+h2{font-size:18px;font-weight:600;margin:0 0 6px;letter-spacing:-.2px}
+.sub{font-size:13.5px;color:var(--muted);line-height:1.7;margin:0 0 14px;font-weight:300}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rc);padding:16px}
+.card+.card{margin-top:12px}
+.sec{margin-bottom:22px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;font-family:inherit;font-size:15.5px;font-weight:600;
+  padding:15px;border-radius:12px;border:0;background:var(--brand);color:#fff;cursor:pointer;transition:background .15s,transform .1s}
+.btn:hover{background:var(--brand-dark)}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line-2);font-weight:500}
+.btn.ghost:hover{background:var(--p-50)}
+.btn.sm{font-size:13.5px;padding:12px}
+.btn:focus-visible,input:focus-visible,.navb:focus-visible,.chip:focus-visible,.lang:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:10px}
+.row .btn{margin-top:0}
+.btn+.btn{margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-family:inherit;font-size:12.5px;font-weight:500;padding:9px 13px;border-radius:999px;border:1px solid var(--line-2);
+  background:#fff;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip:hover{border-color:var(--brand);color:var(--brand-dark)}
+.chip u{width:8px;height:8px;border-radius:50%;text-decoration:none;display:inline-block}
+
+.field{position:relative}
+.field input{width:100%;font-family:inherit;font-size:16px;font-weight:500;padding:15px 15px;border:1px solid var(--line-2);
+  border-radius:12px;background:#fff;color:var(--text)}
+.field input:focus{border-color:var(--brand)}
+.field input::placeholder{color:#9FB5B9;font-weight:300}
+.sugg{position:absolute;top:calc(100% + 6px);inset-inline:0;background:#fff;border:1px solid var(--line-2);border-radius:12px;
+  z-index:6;max-height:240px;overflow-y:auto;display:none;box-shadow:0 14px 30px rgba(27,10,43,.15)}
+.sugg.on{display:block}
+.sugg button{display:block;width:100%;text-align:start;font-family:inherit;background:none;border:0;
+  border-bottom:1px solid var(--line);padding:12px 14px;cursor:pointer;color:var(--text)}
+.sugg button:last-child{border-bottom:0}
+.sugg button:hover{background:var(--brand-soft)}
+.sugg b{display:block;font-size:14.5px;font-weight:600}
+.sugg span{font-size:12px;color:var(--muted);font-weight:300}
+
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--rc);padding:15px;margin-top:12px}
+.dcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dcard b{font-size:16px;font-weight:600;display:block;line-height:1.3}
+.dcard .gen{font-size:12.5px;color:var(--muted);font-weight:300;display:block;margin-top:2px}
+.pill{font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.p-a{background:var(--p-200);color:var(--p-800)} .p-b{background:var(--p-100);color:var(--p-700)}
+.p-c{background:var(--p-50);color:var(--p-500)} .p-g{background:#E8E6F6;color:#413A78}
+.dcard .lim{font-size:12px;color:var(--muted);margin:11px 0 0;line-height:1.7;font-weight:300;border-top:1px solid var(--line);padding-top:11px}
+.ticks{display:flex;gap:6px;margin-top:10px}
+.ticks div{flex:1;text-align:center;background:var(--p-50);border:1px solid var(--line);border-radius:8px;padding:7px 2px}
+.ticks dt{font-size:10px;color:var(--muted);margin:0 0 2px}
+.ticks dd{margin:0;font-size:13px;font-weight:600}
+
+.target{border:1.5px dashed var(--line-2);border-radius:var(--rc);background:#fff;padding:22px 16px;text-align:center;margin-bottom:12px}
+.target svg{width:38px;height:38px;stroke:var(--brand);fill:none;stroke-width:1.4;margin-bottom:8px}
+.target p{margin:0;font-size:13px;color:var(--muted);font-weight:300;line-height:1.7}
+.frameWrap{position:relative;background:#150A20;border-radius:var(--rc);overflow:hidden;margin-bottom:12px;display:none}
+.frameWrap.on{display:block}
+#cam,#prev{display:block;width:100%;height:auto;max-height:44vh;object-fit:contain;background:#150A20}
+.guide{position:absolute;inset:0;pointer-events:none}
+.guide .box{position:absolute;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 2000px rgba(6,24,29,.5)}
+.hint{font-size:12px;color:var(--muted);line-height:1.7;margin:10px 0 0;font-weight:300}
+
+.shot{width:100%;border-radius:var(--rc);display:block;margin-bottom:14px}
+.spectrum{display:flex;height:34px;border-radius:10px;overflow:hidden;background:#EDF1F2}
+.spectrum i{display:block;height:100%;transition:width .55s cubic-bezier(.2,.7,.2,1);width:0}
+.sleg{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted);font-weight:400;flex-wrap:wrap}
+.sleg span{display:flex;align-items:center;gap:6px}
+.sleg u{width:9px;height:9px;border-radius:3px;display:inline-block;text-decoration:none}
+.bigrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.bigrow .big{font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-.8px}
+.bigrow .cap{font-size:12.5px;color:var(--muted);font-weight:300;margin-top:4px}
+.conf{font-size:12px;font-weight:600;color:var(--p-700);background:var(--p-100);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.conf.low{color:var(--bad);background:#FBE7E7}
+
+.verdict{border-radius:var(--rc);padding:18px;margin-top:14px;color:#fff}
+.verdict .vh{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.verdict .vh svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;flex:0 0 auto}
+.verdict h3{margin:0;font-size:18px;font-weight:600}
+.verdict p{margin:0;font-size:14px;line-height:1.75;font-weight:300}
+.verdict p+p{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25)}
+.v-ok{background:var(--ok)} .v-warn{background:var(--warn)} .v-mid{background:var(--mid)} .v-bad{background:var(--bad)}
+.v-none{background:var(--ink-2)}
+.acts{margin:0;padding:0;list-style:none;counter-reset:a}
+.acts li{counter-increment:a;position:relative;padding-inline-start:34px;padding-bottom:13px;font-size:14px;line-height:1.7;font-weight:300}
+.acts li:last-child{padding-bottom:0}
+.acts li::before{content:counter(a);position:absolute;inset-inline-start:0;top:0;width:23px;height:23px;border-radius:50%;
+  background:var(--brand-soft);color:var(--brand-dark);font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.meta div{background:var(--p-50);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.meta dt{font-size:11px;color:var(--muted);margin:0 0 3px;font-weight:400}
+.meta dd{margin:0;font-size:14px;font-weight:600}
+.disc{font-size:11.5px;color:var(--muted);line-height:1.7;margin:14px 2px 0;font-weight:300}
+
+.item{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.item .txt{flex:1 1 auto;min-width:0}
+.item .txt b{display:block;font-size:14.5px;font-weight:600}
+.item .txt span{font-size:12px;color:var(--muted);font-weight:300}
+.item .val{font-size:13px;font-weight:600;white-space:nowrap}
+.mini{width:54px;height:10px;display:flex;border-radius:4px;overflow:hidden;background:#EDF1F2;flex:0 0 auto}
+.mini i{display:block;height:100%}
+.empty{font-size:13.5px;color:var(--muted);line-height:1.8;font-weight:300;padding:16px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{text-align:start;padding:11px 4px;border-bottom:1px solid var(--line)}
+td input{width:100%;font-family:inherit;font-size:14px;font-weight:600;padding:9px 10px;border:1px solid var(--line-2);border-radius:9px;background:#fff;color:var(--text);text-align:center}
+.fit{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.fit div{background:var(--p-50);border:1px solid var(--line);border-radius:10px;padding:11px;flex:1;text-align:center;min-width:74px}
+.fit dt{font-size:10.5px;color:var(--muted);margin:0 0 3px}
+.fit dd{margin:0;font-size:15px;font-weight:600}
+.cm{border-collapse:separate;border-spacing:3px;margin-top:10px;font-size:12px;width:100%}
+.cm td,.cm th{text-align:center;padding:8px 4px;border-radius:7px;background:var(--p-50);font-weight:400}
+.cm th{background:var(--ink);color:#fff;font-size:11px;font-weight:500}
+.cm td.hit{background:var(--p-200);font-weight:600} .cm td.miss{background:#FBE4E2}
+
+.nav{display:flex;background:#fff;border-top:1px solid var(--line);flex:0 0 auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.navb{flex:1;font-family:inherit;background:none;border:0;padding:9px 2px;cursor:pointer;color:var(--muted);font-size:11px;font-weight:500;
+  display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:11px}
+.navb svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
+.navb[aria-current="true"]{color:var(--brand-dark);background:var(--brand-soft);font-weight:600}
+html[dir="ltr"] .acts li{padding-inline-start:34px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="lede">
+    <div class="mark"><span class="sp"></span><b id="ldBrand">ChromaSafe</b></div>
+    <h1 id="ldTitle"></h1>
+    <p id="ldText"></p>
+    <div class="scaleRow" id="ldScale"></div>
+  </div>
+
+  <div class="app">
+    <header class="hdr">
+      <div class="top">
+        <div class="brand">
+          <span class="sp"></span>
+          <span><b id="bName">لون الأمان</b><span id="bTag">ChromaSafe · مؤشر زمن-حرارة</span></span>
+        </div>
+        <button class="lang" id="btnLang">EN</button>
+      </div>
+      <div class="rail"></div>
+    </header>
+
+    <div class="body">
+      <section class="view on" id="v-scan">
+        <div id="scanIdle">
+          <div class="sec">
+            <div class="step"><i>1</i><h2 id="t_step1"></h2></div>
+            <p class="sub" id="t_step1s"></p>
+            <div class="field">
+              <input id="drugInput" type="text" autocomplete="off" spellcheck="false">
+              <div class="sugg" id="sugg"></div>
+            </div>
+            <div id="drugCard"></div>
+          </div>
+
+          <div class="sec">
+            <div class="step"><i>2</i><h2 id="t_step2"></h2></div>
+            <p class="sub" id="t_step2s"></p>
+            <div class="target">
+              <svg viewBox="0 0 24 24"><path d="M3 9V6a2 2 0 0 1 2-2h3M21 9V6a2 2 0 0 0-2-2h-3M3 15v3a2 2 0 0 0 2 2h3M21 15v3a2 2 0 0 1-2 2h-3"/><rect x="7" y="10" width="10" height="4" rx="1"/></svg>
+              <p id="t_targetHint"></p>
+            </div>
+            <button class="btn" id="btnFile"></button>
+            <button class="btn ghost sm" id="btnCam"></button>
+            <input type="file" id="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+          </div>
+
+          <div class="sec">
+            <h2 id="t_samples"></h2>
+            <p class="sub" id="t_samplesS"></p>
+            <div class="chips" id="demoChips"></div>
+          </div>
+        </div>
+
+        <div id="scanCrop" style="display:none">
+          <h2 id="t_frame"></h2>
+          <p class="sub" id="t_frameS"></p>
+          <div class="frameWrap on" id="prevWrap">
+            <canvas id="prev"></canvas>
+            <div class="guide"><div class="box" id="gbox"></div></div>
+          </div>
+          <button class="btn" id="btnAnalyze"></button>
+          <div class="row">
+            <button class="btn ghost sm" id="btnAuto"></button>
+            <button class="btn ghost sm" id="btnCancel"></button>
+          </div>
+        </div>
+
+        <div id="scanCam" style="display:none">
+          <h2 id="t_live"></h2>
+          <p class="sub" id="t_liveS"></p>
+          <div class="frameWrap on">
+            <video id="cam" playsinline muted></video>
+            <div class="guide"><div class="box" id="cbox"></div></div>
+          </div>
+          <button class="btn" id="btnShoot"></button>
+          <button class="btn ghost sm" id="btnCamClose"></button>
+        </div>
+
+        <div id="scanResult" style="display:none"></div>
+      </section>
+
+      <section class="view" id="v-log">
+        <h2 id="t_logT"></h2>
+        <p class="sub" id="t_logS"></p>
+        <div class="card" id="logCard"><div id="logList"></div></div>
+        <button class="btn ghost sm" id="btnClearLog" style="margin-top:14px"></button>
+      </section>
+
+      <section class="view" id="v-calib">
+        <h2 id="t_calT"></h2>
+        <p class="sub" id="t_calS"></p>
+        <div class="card"><table id="calibTable"><tbody></tbody></table></div>
+        <div class="fit" id="fitOut"></div>
+        <button class="btn ghost sm" id="btnResetCalib" style="margin-top:14px"></button>
+        <p class="hint" id="t_calHint"></p>
+      </section>
+
+      <section class="view" id="v-train">
+        <h2 id="t_trT"></h2>
+        <p class="sub" id="t_trS"></p>
+        <div class="fit" id="trainStats"></div>
+        <div class="card" style="margin-top:14px">
+          <h2 style="font-size:14px" id="t_looT"></h2>
+          <div id="loo"></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h2 style="font-size:14px" id="t_smpT"></h2>
+          <div id="sampleList"></div>
+        </div>
+        <button class="btn ghost sm" id="btnClearSamples" style="margin-top:14px"></button>
+      </section>
+
+      <section class="view" id="v-about">
+        <h2 id="t_abT"></h2>
+        <p class="sub" id="t_abS"></p>
+        <div id="aboutBody"></div>
+        <p class="disc" id="t_abDisc"></p>
+      </section>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ===================== i18n ===================== */
+const L = {
+ar:{
+  dir:"rtl", code:"ar-SA", other:"EN",
+  brand:"لون الأمان", tag:"ChromaSafe · مؤشر زمن-حرارة",
+  ldTitle:"يقرأ اللون.\nيعرف الدواء.\nيقرّر بدلًا عنك.",
+  ldText:"الدواء قد يفسد في حرارة الصيف دون أن يظهر عليه شيء. المؤشر يسجّل التعرّض بلا بطارية، والتطبيق يقرأ لونه ويطابقه بحساسية الدواء ليقول لك: استخدمه أو لا.",
+  step1:"الدواء", step1s:"اكتبي اسم الدواء كما هو على العبوة — بالعربية أو الإنجليزية، التجاري أو العلمي.",
+  ph:"لانتوس · Augmentin · بنادول",
+  step2:"المؤشر", step2s:"صوّري شريط المؤشر وحده في ضوء جيد.",
+  targetHint:"يتعرّف التطبيق على الشريط داخل الصورة تلقائيًا",
+  btnFile:"تصوير الشريط", btnCam:"كاميرا مباشرة",
+  samples:"عيّنات المعمل", samplesS:"صور حقيقية من التجربة — للعرض بلا شريط جديد.",
+  frame:"الشريط المحدَّد", frameS:"حُدّد الشريط تلقائيًا. اسحبي على الصورة لتعديل الإطار.",
+  analyze:"تحليل اللون", auto:"كشف تلقائي", cancel:"إلغاء",
+  live:"الكاميرا المباشرة", liveS:"اجعلي الشريط داخل الإطار ثم التقطي.", shoot:"التقاط", camClose:"إغلاق الكاميرا",
+  camDenied:"لم يُسمح بالوصول إلى الكاميرا هنا. استخدمي «تصوير الشريط» — تفتح كاميرا الهاتف مباشرة.",
+  loadFail:"تعذّر تحميل العيّنة.",
+  red:"أحمر", purple:"بنفسجي", blue:"أزرق",
+  exposure:"مدة التعرّض فوق الحد", confidence:"ثقة القراءة", colourClass:"فئة اللون",
+  method:"طريقة التقدير", dyeArea:"مساحة الصبغة", drug:"الدواء", storage:"حدّ الحفظ",
+  mMeasured:"نسب الألوان المعايرة", mModel:"نموذج التصنيف (k-NN)",
+  ofFrame:"من الإطار",
+  noJudge:"لا حكم — أعيدي التصوير",
+  noJudge1:"ثقة القراءة {c}٪، أقل من الحد المقبول ٧٠٪. صوّري الشريط وحده في ضوء أقوى ومتساوٍ، وقرّبي الكاميرا حتى يملأ الشريط الإطار.",
+  noJudge2:"عند الشك يُرجَّح الرفض لا الطمأنينة: لا يصدر التطبيق حكمًا على قراءة ضعيفة.",
+  noDrug:"المدة مقروءة — والدواء غير محدد",
+  noDrugP:"المؤشر يدل على تعرّض {r}. اكتبي اسم الدواء ليحدد التطبيق ما إذا كانت هذه المدة مقبولة لمادته الفعّالة.",
+  whatNow:"ما الذي أفعله الآن؟",
+  listen:"اسمع الإرشاد", saveLog:"حفظ في السجل", saved:"تم الحفظ ✓", newScan:"فحص جديد",
+  addSample:"أضيفي هذه القراءة كعيّنة تدريب — بمدتها الحقيقية", added:"أُضيفت ✓",
+  disc:"أداة إرشادية لا تُغني عن الصيدلي أو الطبيب. حدود الحساسية تقديرية حتى يراجعها صيدلي.",
+  logT:"سجل القراءات", logS:"كل قراءة بزمنها ودوائها. فحصان متتاليان للدواء نفسه يحصران وقت التعرّض.",
+  logEmpty:"لا قراءات محفوظة بعد.", clearLog:"تفريغ السجل", noDrugShort:"بلا دواء",
+  bracket:"التغيّر في «{d}» وقع بين {a} و{b} — وهذه هي النافذة الزمنية التي يُبلَّغ بها مزوّد التوصيل.",
+  calT:"معايرة الألوان", calS:"قيم مستخرجة من صور التجربة. عدّليها متى أعطت تجربة جديدة نسبًا مختلفة.",
+  calHint:"«حد الكشف» أقل نسبة تُعدّ تحوّلًا لا ضوضاء. «النسبة المرجعية» ما قيس فعليًا في عيّنة التجربة.",
+  resetCal:"استعادة قيم التجربة",
+  calF:{blueMin:["حد كشف الأزرق ٪","دونه تُقرأ ضوضاء"],purpMin:["حد كشف البنفسجي ٪","دونه تُقرأ ضوضاء"],
+        blueRef:["النسبة المرجعية للأزرق ٪","عيّنة الساعة: ٣٠٪"],purpRef:["النسبة المرجعية للبنفسجي ٪","عيّنة ١٥–٣٠ د: ٣٢٪"]},
+  calRef:[["بلا تعرّض","أحمر ١٠٠٪"],["١٥–٣٠ د","بنفسجي ٣٢٪"],["ساعة فأكثر","أزرق ٣٠٪"]],
+  trT:"تدريب النموذج", trS:"كل قراءة تُضاف بفئتها الحقيقية، فيحسب النموذج مركز كل فئة في فضاء النسب اللونية ويصنّف بأقربها.",
+  looT:"الدقة — اختبار «اترك واحدة خارجًا»", smpT:"العيّنات المسجَّلة", clearSmp:"حذف العيّنات",
+  needSamples:"يلزم ٦ عيّنات في فئتين مختلفتين. حتى ذلك تُقرأ الفئة من نسب الألوان المعايرة.",
+  noSamples:"لا عيّنات بعد.",
+  accuracy:"الدقة {a}٪ على {n} عيّنة. الصفوف هي الفئة الحقيقية والأعمدة تصنيف النموذج.", truePred:"حقيقي \\ متوقَّع",
+  abT:"كيف يعمل", abS:"أربع مراحل، واحدة منها فقط ذكاء اصطناعي — والبقية قياس.",
+  about:[["١ · التسجيل الكيميائي","صبغة الكركديه حساسة للحرارة. في تجربتنا بقيت حمراء دون تعرّض، وتحوّلت إلى البنفسجي بعد ١٥–٣٠ دقيقة فوق الحد، وإلى الأزرق بعد ساعة أو أكثر. التحوّل لا رجعة فيه."],
+         ["٢ · تصحيح الإضاءة","يأخذ التطبيق أسطع ٢٪ من البكسلات مرجعًا للأبيض فيصحّح ميل الإضاءة قبل قياس اللون."],
+         ["٣ · القياس","يفصل بكسلات الصبغة عن الخلفية ويوزّعها على ثلاثة نطاقات لونية. ظهور الأزرق يعني ساعة أو أكثر، والبنفسجي بلا أزرق يعني ١٥–٣٠ دقيقة."],
+         ["٤ · القرار","تُقارَن المدة بحساسية المادة الفعّالة للدواء المكتوب اسمه. فالمدة نفسها ترفض قلم إنسولين وتمرّ على شريط أقراص."]],
+  abDisc:"نموذج أولي لمشروع علمي. حدود الحساسية تقديرية حتى يراجعها صيدلي. القراءة إرشادية ولا تُغني عن الصيدلي أو الطبيب.",
+  nav:["فحص","السجل","المعايرة","التدريب","الطريقة"],
+  limits:"الحدود: تحذير بعد {w} دقيقة، شك بعد {d}، رفض بعد {r}.",
+  tickWarn:"تحذير", tickDoubt:"شك", tickReject:"رفض", min:"دقيقة",
+  cls:{z:["بلا تعرّض","لا تعرّض"], s:["١٥–٣٠ دقيقة","١٥ – ٣٠ دقيقة"], l:["ساعة فأكثر","٦٠ دقيقة أو أكثر"]},
+  sens:{a:"حساسية عالية جدًا", b:"حساسية متوسطة", c:"حساسية منخفضة", g:"غذاء مبرّد"},
+  why:{a:"مادة بيولوجية تفقد فعاليتها بالحرارة دون أي تغيّر في مظهرها.",
+       b:"تتغير فعالية المادة الفعّالة تدريجيًا قبل أن يتغير الطعم أو القوام.",
+       c:"المادة الصلبة داخل شريط مغلق تحتمل التعرّض القصير.",
+       g:"الخروج عن التبريد يختصر العمر الصالح حتى لو بدا المنتج سليمًا."},
+  verd:{ok:["صالح للاستخدام","لم يتجاوز هذا الدواء حدّه الحراري بقدر مؤثر. استخدميه، واحفظيه في مكان التخزين الموصى به."],
+        warn:["تحذير — استخدام حذر","تعرّض قصير فوق الحد. الفعالية غالبًا سليمة، لكن لا تُخزّني العبوة طويلًا بعد اليوم."],
+        doubt:["الفعالية مشكوك فيها","تعرّض يتجاوز ما تحتمله هذه المادة الفعّالة. استشيري الصيدلي قبل الجرعة التالية."],
+        bad:["غير صالح للاستخدام","تعرّض طويل لمادة لا تحتمله. لا يُستخدم الدواء، وتُراجَع الصيدلية للاستبدال."]},
+  acts:{ok:["أعيدي العبوة إلى مكان حفظها الموصى به الآن.","تابعي الاستخدام كالمعتاد حسب وصف الطبيب.","احفظي القراءة في السجل لمتابعة العبوة لاحقًا."],
+        warn:["أعيدي العبوة إلى التبريد أو مكان حفظها فورًا.","استخدميها في أقرب وقت، ولا تخزّنيها أيامًا بعد اليوم.","أعيدي فحص الملصق قبل الجرعة التالية."],
+        doubt:["لا تأخذي الجرعة التالية قبل سؤال الصيدلي.","احتفظي بالعبوة والملصق كما هما — لا ترميهما.","أظهري للصيدلي قراءة التطبيق وزمنها من السجل.","لا تحكمي على الدواء بمظهره أو رائحته."],
+        bad:["أوقفي استخدام هذه العبوة الآن.","راجعي الصيدلية ومعك العبوة ورقم التشغيلة لطلب الاستبدال.","أبلغي مزوّد التوصيل بالنافذة الزمنية المسجّلة في التطبيق.","لا تحكمي على الدواء بمظهره أو رائحته."]},
+  extra:{a:{doubt:"مادة بيولوجية: إن لاحظتِ استجابة غير معتادة للدواء فراجعي الطبيب.",bad:"لا تحاولي «إنقاذ» العبوة بإعادة تبريدها — الفقد لا رجعة فيه."},
+         g:{doubt:"للأغذية: لا تذوقيها للحكم عليها.",bad:"تخلّصي من المنتج ولا تذوقيه، وإن بدا طبيعيًا."}},
+  speakNow:"ما الذي تفعلينه الآن؟"
+},
+en:{
+  dir:"ltr", code:"en-US", other:"ع",
+  brand:"ChromaSafe", tag:"Thermal exposure indicator",
+  ldTitle:"Reads the colour.\nKnows the drug.\nMakes the call.",
+  ldText:"Medicine can spoil in summer heat with nothing visible to show for it. The indicator records the exposure without a battery; the app reads its colour, matches it against the drug's heat sensitivity, and tells you whether to use it.",
+  step1:"Medicine", step1s:"Type the name exactly as printed on the box — brand or generic.",
+  ph:"Lantus · Augmentin · Panadol",
+  step2:"Indicator", step2s:"Photograph the indicator strip on its own, in good light.",
+  targetHint:"The app finds the strip in the photo automatically",
+  btnFile:"Photograph strip", btnCam:"Live camera",
+  samples:"Lab samples", samplesS:"Real photographs from the experiment — demo without a fresh strip.",
+  frame:"Detected strip", frameS:"The strip was found automatically. Drag on the image to adjust the frame.",
+  analyze:"Analyse colour", auto:"Auto-detect", cancel:"Cancel",
+  live:"Live camera", liveS:"Fit the strip inside the frame, then capture.", shoot:"Capture", camClose:"Close camera",
+  camDenied:"Camera access was refused here. Use “Photograph strip” — it opens the phone camera directly.",
+  loadFail:"Could not load the sample.",
+  red:"Red", purple:"Purple", blue:"Blue",
+  exposure:"above the storage limit", confidence:"Read confidence", colourClass:"Colour class",
+  method:"Estimated by", dyeArea:"Dye area", drug:"Medicine", storage:"Storage limit",
+  mMeasured:"Calibrated colour ratios", mModel:"Classifier (k-NN)",
+  ofFrame:"of frame",
+  noJudge:"No verdict — retake the photo",
+  noJudge1:"Read confidence is {c}%, below the 70% threshold. Shoot the strip alone in stronger, even light and move closer so it fills the frame.",
+  noJudge2:"When in doubt the app refuses rather than reassures: no verdict is issued on a weak reading.",
+  noDrug:"Duration read — medicine not set",
+  noDrugP:"The indicator shows {r} of exposure. Enter the medicine name so the app can judge whether its active ingredient tolerates that.",
+  whatNow:"What to do now",
+  listen:"Play guidance", saveLog:"Save to log", saved:"Saved ✓", newScan:"New scan",
+  addSample:"Add this reading as a training sample — with its true duration", added:"Added ✓",
+  disc:"Guidance only; it does not replace a pharmacist or doctor. Sensitivity limits are provisional pending pharmacist review.",
+  logT:"Reading log", logS:"Every reading with its time and medicine. Two consecutive scans bracket when the exposure happened.",
+  logEmpty:"No readings saved yet.", clearLog:"Clear log", noDrugShort:"No medicine",
+  bracket:"The change in “{d}” happened between {a} and {b} — this is the window to report to the delivery provider.",
+  calT:"Colour calibration", calS:"Values measured from the experiment photographs. Edit them when a new run gives different ratios.",
+  calHint:"“Detection floor” is the smallest share counted as a real shift rather than noise. “Reference share” is what the lab sample actually measured.",
+  resetCal:"Restore lab values",
+  calF:{blueMin:["Blue detection floor %","Below this it reads as noise"],purpMin:["Purple detection floor %","Below this it reads as noise"],
+        blueRef:["Blue reference share %","One-hour sample: 30%"],purpRef:["Purple reference share %","15–30 min sample: 32%"]},
+  calRef:[["No exposure","Red 100%"],["15–30 min","Purple 32%"],["1 hour +","Blue 30%"]],
+  trT:"Model training", trS:"Each reading is added with its true class; the model takes each class centre in colour-ratio space and classifies by the nearest one.",
+  looT:"Accuracy — leave-one-out test", smpT:"Recorded samples", clearSmp:"Delete samples",
+  needSamples:"Six samples across two classes are needed. Until then the class is read from the calibrated ratios.",
+  noSamples:"No samples yet.",
+  accuracy:"{a}% accuracy over {n} samples. Rows are the true class, columns the model's.", truePred:"True \\ predicted",
+  abT:"How it works", abS:"Four stages — only one of them is AI; the rest is measurement.",
+  about:[["1 · Chemical recording","Hibiscus anthocyanin is heat sensitive. In our experiment it stayed red with no exposure, turned purple after 15–30 minutes above the limit, and blue after an hour or more. The change is irreversible."],
+         ["2 · Illumination correction","The app takes the brightest 2% of pixels as its white reference and corrects the light's colour cast before measuring."],
+         ["3 · Measurement","Dye pixels are separated from the background and sorted into three colour bands. Blue means an hour or more; purple without blue means 15–30 minutes."],
+         ["4 · Decision","The duration is compared against the heat sensitivity of the named medicine. The same duration rejects an insulin pen and passes a blister of tablets."]],
+  abDisc:"Prototype for a science project. Sensitivity limits are provisional pending pharmacist review. Guidance only — not a substitute for a pharmacist or doctor.",
+  nav:["Scan","Log","Calibrate","Training","Method"],
+  limits:"Limits: caution after {w} min, doubt after {d}, rejection after {r}.",
+  tickWarn:"Caution", tickDoubt:"Doubt", tickReject:"Reject", min:"min",
+  cls:{z:["No exposure","No exposure"], s:["15–30 min","15 – 30 minutes"], l:["1 hour +","60 minutes or more"]},
+  sens:{a:"Very high sensitivity", b:"Medium sensitivity", c:"Low sensitivity", g:"Chilled food"},
+  why:{a:"A biologic loses potency to heat with no visible change whatsoever.",
+       b:"The active ingredient degrades gradually, before taste or texture changes.",
+       c:"A solid dose inside a sealed blister tolerates brief exposure.",
+       g:"Time out of refrigeration shortens shelf life even when the product looks fine."},
+  verd:{ok:["Safe to use","This medicine did not exceed its thermal limit meaningfully. Use it, and return it to its recommended storage."],
+        warn:["Caution — use soon","A brief exposure above the limit. Potency is most likely intact, but do not store this pack for long."],
+        doubt:["Potency in doubt","The exposure exceeds what this active ingredient tolerates. Ask your pharmacist before the next dose."],
+        bad:["Not fit for use","A long exposure for a material that cannot take it. Do not use this pack; return to the pharmacy for replacement."]},
+  acts:{ok:["Return the pack to its recommended storage now.","Continue using it as prescribed.","Save the reading to the log to track this pack."],
+        warn:["Return the pack to refrigeration or its storage place now.","Use it soon; do not keep it for days.","Re-scan the indicator before the next dose."],
+        doubt:["Do not take the next dose before asking your pharmacist.","Keep the pack and the indicator as they are — do not discard them.","Show the pharmacist the reading and its timestamp from the log.","Do not judge the medicine by look or smell."],
+        bad:["Stop using this pack now.","Take the pack and its batch number to the pharmacy and request a replacement.","Report the logged exposure window to the delivery provider.","Do not judge the medicine by look or smell."]},
+  extra:{a:{doubt:"Biologic: if you notice an unusual response to the medicine, see your doctor.",bad:"Do not try to “rescue” the pack by re-chilling it — the loss is irreversible."},
+         g:{doubt:"Food: do not taste it to judge it.",bad:"Discard the product without tasting it, even if it seems fine."}},
+  speakNow:"What to do now."
+}};
+let LANG = "ar";
+const T = () => L[LANG];
+const fill = (s,o) => String(s).replace(/\{(\w+)\}/g, (m,k)=> o[k]!==undefined ? o[k] : m);
+
+/* ===================== data ===================== */
+const SENS = {a:{warn:5,doubt:15,reject:60}, b:{warn:15,doubt:60,reject:180}, c:{warn:60,doubt:240,reject:720}, g:{warn:10,doubt:30,reject:120}};
+
+const DRUGS = [
+  {n:"لانتوس", e:"Lantus", g:"إنسولين جلارجين", ge:"Insulin glargine", s:"a", th:30, al:["جلارجين","glargine"]},
+  {n:"ليفيمير", e:"Levemir", g:"إنسولين ديتيمير", ge:"Insulin detemir", s:"a", th:30, al:["ديتيمير","detemir"]},
+  {n:"نوفورابيد", e:"NovoRapid", g:"إنسولين أسبارت", ge:"Insulin aspart", s:"a", th:30, al:["اسبارت","aspart","novolog"]},
+  {n:"ميكستارد", e:"Mixtard", g:"إنسولين بشري", ge:"Human insulin", s:"a", th:30, al:["انسولين","insulin"]},
+  {n:"أوزمبك", e:"Ozempic", g:"سيماجلوتايد", ge:"Semaglutide", s:"a", th:30, al:["سيماغلوتيد","semaglutide"]},
+  {n:"هيوميرا", e:"Humira", g:"أداليموماب", ge:"Adalimumab", s:"a", th:8, al:["adalimumab"]},
+  {n:"لقاح الإنفلونزا", e:"Flu vaccine", g:"لقاح موسمي", ge:"Seasonal vaccine", s:"a", th:8, al:["انفلونزا","vaccine","لقاح","تطعيم"]},
+  {n:"بروبيوتيك", e:"Probiotic", g:"بكتيريا حيّة", ge:"Live cultures", s:"a", th:25, al:["لاكتوباسيلس","probiotics"]},
+  {n:"أوجمنتين معلّق", e:"Augmentin susp.", g:"أموكسيسيلين + كلافولانيك", ge:"Amoxicillin + clavulanate", s:"b", th:25, al:["اوجمنتين","augmentin","كلافولانيك"]},
+  {n:"أموكسيل معلّق", e:"Amoxil susp.", g:"أموكسيسيلين", ge:"Amoxicillin", s:"b", th:25, al:["اموكسيسيلين","amoxicillin","اموكسيل"]},
+  {n:"كلاسيد معلّق", e:"Klacid susp.", g:"كلاريثرومايسين", ge:"Clarithromycin", s:"b", th:25, al:["كلاريثرومايسين","clarithromycin"]},
+  {n:"زينات معلّق", e:"Zinnat susp.", g:"سيفوروكسيم", ge:"Cefuroxime", s:"b", th:25, al:["سيفوروكسيم","cefuroxime"]},
+  {n:"توبريكس", e:"Tobrex", g:"توبراميسين — قطرة عين", ge:"Tobramycin eye drops", s:"b", th:25, al:["قطره عين","قطرة","توبراميسين","eye drops"]},
+  {n:"بنادول تحاميل", e:"Panadol supp.", g:"باراسيتامول تحاميل", ge:"Paracetamol suppositories", s:"b", th:25, al:["تحاميل","لبوس","suppository"]},
+  {n:"فنتولين بخاخ", e:"Ventolin", g:"سالبوتامول", ge:"Salbutamol", s:"b", th:25, al:["بخاخ","سالبوتامول","salbutamol","inhaler"]},
+  {n:"كريم هيدروكورتيزون", e:"Hydrocortisone cream", g:"هيدروكورتيزون", ge:"Hydrocortisone", s:"b", th:25, al:["كريم","مرهم","cream"]},
+  {n:"شراب حديد", e:"Iron syrup", g:"حديد", ge:"Iron", s:"b", th:25, al:["حديد","iron","شراب"]},
+  {n:"بنادول أقراص", e:"Panadol", g:"باراسيتامول", ge:"Paracetamol", s:"c", th:30, al:["بنادول","باراسيتامول","paracetamol","acetaminophen"]},
+  {n:"بروفين أقراص", e:"Brufen", g:"آيبوبروفين", ge:"Ibuprofen", s:"c", th:30, al:["ايبوبروفين","ibuprofen","بروفين"]},
+  {n:"أسبرين", e:"Aspirin", g:"حمض أسيتيل ساليسيليك", ge:"Acetylsalicylic acid", s:"c", th:30, al:["اسبرين","aspirin"]},
+  {n:"جلوكوفاج", e:"Glucophage", g:"ميتفورمين", ge:"Metformin", s:"c", th:30, al:["ميتفورمين","metformin"]},
+  {n:"نورفاسك", e:"Norvasc", g:"أملوديبين", ge:"Amlodipine", s:"c", th:30, al:["املوديبين","amlodipine"]},
+  {n:"ليبيتور", e:"Lipitor", g:"أتورفاستاتين", ge:"Atorvastatin", s:"c", th:30, al:["اتورفاستاتين","atorvastatin"]},
+  {n:"فيتامين د", e:"Vitamin D", g:"كوليكالسيفيرول", ge:"Cholecalciferol", s:"c", th:30, al:["فيتامين","vitamin d"]},
+  {n:"حليب طازج", e:"Fresh milk", g:"ألبان", ge:"Dairy", s:"g", th:7, al:["حليب","لبن","milk"]},
+  {n:"لبن زبادي", e:"Yoghurt", g:"ألبان", ge:"Dairy", s:"g", th:7, al:["زبادي","yoghurt","yogurt"]},
+  {n:"شوكولاتة", e:"Chocolate", g:"غذاء حساس", ge:"Heat-sensitive food", s:"g", th:24, al:["شوكولا","chocolate"]}
+];
+const dName = d => LANG==="ar" ? d.n : (d.e || d.n);
+const dGen  = d => LANG==="ar" ? d.g : (d.ge || d.g);
+const CLSMIN = {z:0, s:22, l:90};
+const verdictOf = (m,k) => { const s=SENS[k]||SENS.b; return m>=s.reject?"bad":m>=s.doubt?"doubt":m>=s.warn?"warn":"ok"; };
+const actionsFor = (key,sk) => { const a=(T().acts[key]||[]).slice(); const ex=(T().extra[sk]||{})[key]; if(ex) a.push(ex); return a; };
+
+const DEFAULT_CAL = {blueMin:4, purpMin:4, blueRef:30, purpRef:32};
+const CONF_MIN = 70;
+
+const norm = t => String(t||"").toLowerCase()
+  .replace(/[ً-ْـ]/g,"").replace(/[أإآٱ]/g,"ا")
+  .replace(/ة/g,"ه").replace(/[ىئ]/g,"ي").replace(/ؤ/g,"و").replace(/\s+/g," ").trim();
+function findDrugs(q){
+  const k=norm(q); if(k.length<2) return [];
+  return DRUGS.map(d=>{
+    let sc=0;
+    [d.n,d.e,d.g,d.ge].concat(d.al||[]).map(norm).forEach(f=>{
+      if(!f) return;
+      if(f===k) sc=Math.max(sc,100); else if(f.startsWith(k)) sc=Math.max(sc,80);
+      else if(f.includes(k)) sc=Math.max(sc,60); else if(k.includes(f)&&f.length>3) sc=Math.max(sc,50);
+    });
+    return {d,sc};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,6).map(x=>x.d);
+}
+
+/* ===================== state ===================== */
+let S = {drug:null, cal:{...DEFAULT_CAL}, log:[], samples:[], result:null};
+const SKEY="chromasafe.v1";
+const save=()=>{ try{ localStorage.setItem(SKEY, JSON.stringify({lang:LANG,cal:S.cal,log:S.log,samples:S.samples})); }catch(e){} };
+const load=()=>{ try{
+  const r=JSON.parse(localStorage.getItem(SKEY)||"null");
+  if(r&&typeof r==="object"){
+    if(r.lang==="en"||r.lang==="ar") LANG=r.lang;
+    if(r.cal) S.cal={...DEFAULT_CAL,...r.cal};
+    if(Array.isArray(r.log)) S.log=r.log.slice(0,60);
+    if(Array.isArray(r.samples)) S.samples=r.samples.slice(0,400);
+  }}catch(e){} };
+
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtTime=ts=>new Date(ts).toLocaleString(LANG==="ar"?"ar-SA":"en-GB",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"});
+
+/* ===================== colour analysis ===================== */
+function rgb2hsv(r,g,b){
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0;
+  if(d){ if(mx===r) h=(((g-b)/d)%6+6)%6; else if(mx===g) h=((b-r)/d)+2; else h=((r-g)/d)+4; h*=60; }
+  return [h, mx?d/mx:0, mx/255];
+}
+function whiteGains(d){
+  const lum=[]; for(let i=0;i<d.length;i+=4) lum.push((d[i]+d[i+1]+d[i+2])/3);
+  const thr=lum.slice().sort((a,b)=>a-b)[Math.floor(lum.length*0.98)]||255;
+  let r=0,g=0,b=0,n=0;
+  for(let i=0,p=0;i<d.length;i+=4,p++) if(lum[p]>=thr){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+  if(!n) return [1,1,1];
+  r/=n; g/=n; b/=n; const mx=Math.max(r,g,b,1);
+  return [clamp(mx/Math.max(r,1),.6,1.9), clamp(mx/Math.max(g,1),.6,1.9), clamp(mx/Math.max(b,1),.6,1.9)];
+}
+function analyze(src, rect){
+  const W=320, H=Math.max(40,Math.round(W*rect.h/rect.w));
+  const c=document.createElement("canvas"); c.width=W; c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(src, rect.x, rect.y, rect.w, rect.h, 0, 0, W, H);
+  const d=x.getImageData(0,0,W,H).data, gain=whiteGains(d);
+  let nRed=0,nPur=0,nBlue=0,nDye=0,satSum=0,total=0; const lumRow=[];
+  for(let y=0;y<H;y++) for(let xx=0;xx<W;xx++){
+    const i=(y*W+xx)*4;
+    const r=clamp(d[i]*gain[0],0,255), g=clamp(d[i+1]*gain[1],0,255), b=clamp(d[i+2]*gain[2],0,255);
+    const [h,s,v]=rgb2hsv(r,g,b); total++;
+    if(xx%2===0) lumRow.push((r+g+b)/3);
+    if(s>0.40 && v>0.15 && (h>=185||h<=25)){
+      nDye++; satSum+=s;
+      if(h>=318||h<=25) nRed++; else if(h>285) nPur++; else nBlue++;
+    }
+  }
+  const dyeFrac=total?nDye/total:0, pc=v=>nDye?+(100*v/nDye).toFixed(1):0;
+  const red=pc(nRed), purple=pc(nPur), blue=pc(nBlue);
+  let sharp=0; for(let i=1;i<lumRow.length;i++) sharp+=Math.abs(lumRow[i]-lumRow[i-1]);
+  sharp = lumRow.length ? sharp/lumRow.length : 0;
+  const satMean=nDye?satSum/nDye:0;
+  const conf=Math.round(100*clamp(0.40*clamp(dyeFrac/0.22,0,1)+0.25*clamp(satMean/0.55,0,1)+
+             0.20*clamp(sharp/6,0,1)+0.15*(nDye>800?1:nDye/800),0,1));
+  const cal=S.cal;
+  let cls = blue>=cal.blueMin ? "l" : purple>=cal.purpMin ? "s" : "z";
+  const knn=classify([red,purple,blue]); if(knn) cls=knn.cls;
+  let minutes=CLSMIN[cls];
+  if(cls==="s") minutes=Math.round(15+15*clamp(purple/cal.purpRef,0,1));
+  if(cls==="l") minutes=Math.round(60+30*clamp(blue/cal.blueRef,0,1));
+  return {red,purple,blue,dyeFrac:+(100*dyeFrac).toFixed(1),conf,cls,minutes,feat:[red,purple,blue],
+    model: !!knn, drug: S.drug ? {n:S.drug.n,e:S.drug.e,g:S.drug.g,ge:S.drug.ge,s:S.drug.s,th:S.drug.th} : null,
+    ts:Date.now(), thumb:c.toDataURL("image/jpeg",0.6)};
+}
+function detectRect(src){
+  const W=200, H=Math.max(40,Math.round(W*src.height/src.width));
+  const c=document.createElement("canvas"); c.width=W; c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(src,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data, gain=whiteGains(d);
+  const cols=new Array(W).fill(0), rows=new Array(H).fill(0); let any=0;
+  for(let y=0;y<H;y++) for(let xx=0;xx<W;xx++){
+    const i=(y*W+xx)*4;
+    const r=clamp(d[i]*gain[0],0,255), g=clamp(d[i+1]*gain[1],0,255), b=clamp(d[i+2]*gain[2],0,255);
+    const [h,s,v]=rgb2hsv(r,g,b);
+    if(s>0.42&&v>0.15&&(h>=185||h<=25)){ cols[xx]++; rows[y]++; any++; }
+  }
+  if(any<60) return null;
+  const span=arr=>{ const t=Math.max(...arr)*0.25; let a=0,b=arr.length-1;
+    while(a<arr.length&&arr[a]<t) a++; while(b>a&&arr[b]<t) b--; return [a,b]; };
+  const [x0,x1]=span(cols), [y0,y1]=span(rows);
+  const kx=src.width/W, ky=src.height/H, px=(x1-x0)*0.02*kx, py=(y1-y0)*0.05*ky;
+  return {x:Math.max(0,x0*kx-px), y:Math.max(0,y0*ky-py),
+          w:Math.min(src.width,(x1-x0+1)*kx+2*px), h:Math.min(src.height,(y1-y0+1)*ky+2*py)};
+}
+function centroids(samples){
+  const g={}; samples.forEach(s=>{(g[s.cls]=g[s.cls]||[]).push(s.feat);});
+  const o={}; Object.keys(g).forEach(k=>{ const f=g[k];
+    o[k]=[0,1,2].map(i=>f.reduce((s,v)=>s+v[i],0)/f.length); o[k].count=f.length; });
+  return o;
+}
+const fdist=(a,b)=>Math.sqrt(((a[0]-b[0])/25)**2+((a[1]-b[1])/15)**2+((a[2]-b[2])/15)**2);
+function classify(feat,pool){
+  const sm=pool||S.samples, c=centroids(sm), k=Object.keys(c);
+  if(k.length<2||sm.length<6) return null;
+  const s=k.map(x=>({k:x,d:fdist(feat,c[x])})).sort((a,b)=>a.d-b.d);
+  return {cls:s[0].k};
+}
+
+/* ===================== language ===================== */
+const NAV_ICONS=[
+ '<path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M3 12h18"/>',
+ '<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h4"/>',
+ '<path d="M4 20V4M4 20h16"/><path d="M7 17l4-5 3 2 5-7"/>',
+ '<circle cx="7" cy="8" r="2.4"/><circle cx="17" cy="7" r="2.4"/><circle cx="12" cy="17" r="2.4"/><path d="M8.8 9.6 11 15m5-5.6L13.2 15M9.4 7.6h5.2"/>',
+ '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.6"/>'];
+const VIEWS=["scan","log","calib","train","about"];
+
+function applyLang(){
+  const t=T();
+  document.documentElement.lang=LANG; document.documentElement.dir=t.dir;
+  document.title = LANG==="ar" ? "لون الأمان · ChromaSafe" : "ChromaSafe · لون الأمان";
+  $("#bName").textContent=t.brand; $("#bTag").textContent=t.tag;
+  $("#btnLang").textContent=t.other;
+  $("#ldBrand").textContent=t.brand;
+  $("#ldTitle").textContent=t.ldTitle; $("#ldText").textContent=t.ldText;
+  const sc=$("#ldScale"); sc.innerHTML="";
+  [["var(--red)",t.cls.z[0],t.red],["var(--purple)",t.cls.s[0],t.purple],["var(--blue)",t.cls.l[0],t.blue]].forEach(([c,a,b])=>{
+    const d=el("div"); const i=el("i"); i.style.background=c; d.appendChild(i);
+    d.appendChild(el("b",null,b)); d.appendChild(el("span",null,a)); sc.appendChild(d);
+  });
+  const set=(id,v)=>{ const n=$(id); if(n) n.textContent=v; };
+  set("#t_step1",t.step1); set("#t_step1s",t.step1s); set("#t_step2",t.step2); set("#t_step2s",t.step2s);
+  set("#t_targetHint",t.targetHint); set("#btnFile",t.btnFile); set("#btnCam",t.btnCam);
+  set("#t_samples",t.samples); set("#t_samplesS",t.samplesS);
+  set("#t_frame",t.frame); set("#t_frameS",t.frameS); set("#btnAnalyze",t.analyze);
+  set("#btnAuto",t.auto); set("#btnCancel",t.cancel);
+  set("#t_live",t.live); set("#t_liveS",t.liveS); set("#btnShoot",t.shoot); set("#btnCamClose",t.camClose);
+  set("#t_logT",t.logT); set("#t_logS",t.logS); set("#btnClearLog",t.clearLog);
+  set("#t_calT",t.calT); set("#t_calS",t.calS); set("#t_calHint",t.calHint); set("#btnResetCalib",t.resetCal);
+  set("#t_trT",t.trT); set("#t_trS",t.trS); set("#t_looT",t.looT); set("#t_smpT",t.smpT); set("#btnClearSamples",t.clearSmp);
+  set("#t_abT",t.abT); set("#t_abS",t.abS); set("#t_abDisc",t.abDisc);
+  $("#drugInput").placeholder=t.ph;
+  $("#drugInput").setAttribute("aria-label",t.step1);
+
+  const ab=$("#aboutBody"); ab.innerHTML="";
+  t.about.forEach(([h,p])=>{
+    const c=el("div","card");
+    const hh=el("h2",null,h); hh.style.cssText="font-size:14px;margin-bottom:6px;color:var(--brand-dark)";
+    c.appendChild(hh); const pp=el("p","sub",p); pp.style.margin="0"; c.appendChild(pp); ab.appendChild(c);
+  });
+
+  const nav=$("#nav"); nav.innerHTML="";
+  VIEWS.forEach((v,i)=>{
+    const b=document.createElement("button");
+    b.className="navb"; b.dataset.v=v;
+    b.setAttribute("aria-current", document.querySelector("#v-"+v).classList.contains("on") ? "true":"false");
+    b.innerHTML='<svg viewBox="0 0 24 24">'+NAV_ICONS[i]+'</svg>';
+    b.appendChild(document.createTextNode(t.nav[i]));
+    b.onclick=()=>{
+      nav.querySelectorAll(".navb").forEach(x=>x.setAttribute("aria-current","false"));
+      b.setAttribute("aria-current","true");
+      document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
+      $("#v-"+v).classList.add("on"); $(".body").scrollTop=0;
+      if(v!=="scan") stopCam();
+    };
+    nav.appendChild(b);
+  });
+
+  if(S.drug) $("#drugInput").value=dName(S.drug);
+  const chips=$("#demoChips"); chips.innerHTML="";
+  [[t.cls.z[0],"samples/s0.jpg","var(--red)"],[t.cls.s[0],"samples/s1.jpg","var(--purple)"],[t.cls.l[0],"samples/s2.jpg","var(--blue)"]]
+  .forEach(([lab,src,col])=>{
+    const b=el("button","chip"); const u=el("u"); u.style.background=col;
+    b.appendChild(u); b.appendChild(document.createTextNode(lab));
+    b.onclick=()=>{ const im=new Image(); im.onload=()=>setImage(im); im.onerror=()=>alert(T().loadFail); im.src=src; };
+    chips.appendChild(b);
+  });
+
+  renderDrug(); renderLog(); renderCalib(); renderTrain();
+  if(S.result && $("#scanResult").style.display!=="none") renderResult();
+}
+$("#btnLang").onclick=()=>{ LANG = LANG==="ar" ? "en":"ar"; save(); applyLang(); };
+
+/* ===================== drug field ===================== */
+function renderDrug(){
+  const host=$("#drugCard"); host.innerHTML="";
+  if(!S.drug) return;
+  const d=S.drug, t=T(), s=SENS[d.s];
+  const c=el("div","dcard");
+  const top=el("div","top"), left=el("div");
+  left.appendChild(el("b",null,dName(d)));
+  left.appendChild(el("span","gen",dGen(d)+" · ≤ "+d.th+"°C"));
+  top.appendChild(left);
+  top.appendChild(el("span","pill p-"+d.s, t.sens[d.s]));
+  c.appendChild(top);
+  const tk=el("div","ticks");
+  [[t.tickWarn,s.warn],[t.tickDoubt,s.doubt],[t.tickReject,s.reject]].forEach(([k,v])=>{
+    const dv=el("div"); dv.appendChild(el("dt",null,k)); dv.appendChild(el("dd",null,v+" "+t.min)); tk.appendChild(dv);
+  });
+  c.appendChild(tk);
+  c.appendChild(el("p","lim",t.why[d.s]));
+  host.appendChild(c);
+}
+function pickDrug(d){ S.drug=d; $("#drugInput").value=dName(d); $("#sugg").classList.remove("on"); renderDrug(); }
+$("#drugInput").addEventListener("input", e=>{
+  const box=$("#sugg"); box.innerHTML="";
+  if(!e.target.value.trim()){ S.drug=null; renderDrug(); box.classList.remove("on"); return; }
+  const hits=findDrugs(e.target.value);
+  if(!hits.length){ box.classList.remove("on"); return; }
+  hits.forEach(d=>{
+    const b=document.createElement("button");
+    b.appendChild(el("b",null,dName(d)));
+    b.appendChild(el("span",null,dGen(d)+" — "+T().sens[d.s]));
+    b.onclick=()=>pickDrug(d); box.appendChild(b);
+  });
+  box.classList.add("on");
+});
+document.addEventListener("click", e=>{ if(!e.target.closest(".field")) $("#sugg").classList.remove("on"); });
+
+/* ===================== capture ===================== */
+let img=null, rect=null, stream=null, drag=null;
+const showScan=w=>["scanIdle","scanCrop","scanCam","scanResult"].forEach(id=>{ $("#"+id).style.display = id===w?"block":"none"; });
+function setImage(src){
+  img=src;
+  const cv=$("#prev"), maxW=$("#prevWrap").clientWidth||390, sc=Math.min(1,maxW/src.width);
+  cv.width=Math.round(src.width*sc); cv.height=Math.round(src.height*sc);
+  cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+  autoRect(); showScan("scanCrop");
+}
+function autoRect(){
+  const cv=$("#prev"), k=cv.width/img.width, r=detectRect(img);
+  rect = r ? {x:r.x*k,y:r.y*k,w:r.w*k,h:r.h*k} : {x:cv.width*.1,y:cv.height*.3,w:cv.width*.8,h:cv.height*.4};
+  drawBox();
+}
+function drawBox(){
+  const cv=$("#prev"), b=$("#gbox"), s=cv.getBoundingClientRect();
+  const kx=s.width/cv.width, ky=s.height/cv.height;
+  b.style.left=(rect.x*kx)+"px"; b.style.top=(rect.y*ky)+"px";
+  b.style.width=(rect.w*kx)+"px"; b.style.height=(rect.h*ky)+"px";
+}
+function ptOf(ev){ const cv=$("#prev"), s=cv.getBoundingClientRect();
+  return {x:(ev.clientX-s.left)*cv.width/s.width, y:(ev.clientY-s.top)*cv.height/s.height}; }
+$("#prevWrap").addEventListener("pointerdown",e=>{ if(img){ drag=ptOf(e); $("#prevWrap").setPointerCapture(e.pointerId);} });
+$("#prevWrap").addEventListener("pointermove",e=>{
+  if(!drag) return;
+  const p=ptOf(e), cv=$("#prev");
+  const x=Math.min(drag.x,p.x), y=Math.min(drag.y,p.y), w=Math.abs(p.x-drag.x), h=Math.abs(p.y-drag.y);
+  if(w>20&&h>14){ rect={x:clamp(x,0,cv.width),y:clamp(y,0,cv.height),w:Math.min(w,cv.width-x),h:Math.min(h,cv.height-y)}; drawBox(); }
+});
+addEventListener("pointerup",()=>{drag=null;});
+addEventListener("resize",()=>{ if(img && $("#scanCrop").style.display!=="none") drawBox(); });
+$("#btnFile").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const u=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{ setImage(im); URL.revokeObjectURL(u); }; im.src=u; e.target.value="";
+};
+$("#btnAuto").onclick=()=>{ if(img) autoRect(); };
+$("#btnCancel").onclick=()=>{ img=null; showScan("scanIdle"); };
+$("#btnAnalyze").onclick=()=>{
+  if(!img) return;
+  const k=img.width/($("#prev").width||img.width);
+  S.result=analyze(img,{x:rect.x*k,y:rect.y*k,w:rect.w*k,h:rect.h*k});
+  renderResult();
+};
+$("#btnCam").onclick=async()=>{
+  showScan("scanCam");
+  const cb=$("#cbox"); cb.style.left="8%"; cb.style.top="30%"; cb.style.width="84%"; cb.style.height="36%";
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});
+       $("#cam").srcObject=stream; await $("#cam").play();
+  }catch(err){ stopCam(); showScan("scanIdle"); alert(T().camDenied); }
+};
+function stopCam(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+$("#btnCamClose").onclick=()=>{ stopCam(); showScan("scanIdle"); };
+$("#btnShoot").onclick=()=>{
+  const v=$("#cam"); if(!v.videoWidth) return;
+  const c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0); stopCam();
+  const im=new Image(); im.onload=()=>setImage(im); im.src=c.toDataURL("image/jpeg",.9);
+};
+
+/* ===================== result ===================== */
+const ICONS={ok:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 9v4m0 3v.5"/><path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  mid:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.5"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6m0-6 6 6"/>',
+  none:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.6"/>'};
+
+function renderResult(){
+  const r=S.result, t=T(), host=$("#scanResult"); host.innerHTML="";
+  const low=r.conf<CONF_MIN, cls=t.cls[r.cls];
+  const card=el("div","card");
+
+  const im=el("img","shot"); im.src=r.thumb; im.alt=t.frame; card.appendChild(im);
+
+  const sp=el("div","spectrum");
+  const seg=(w,c)=>{ const i=el("i"); i.style.background=c; requestAnimationFrame(()=>i.style.width=w+"%"); return i; };
+  sp.appendChild(seg(r.red,"var(--red)")); sp.appendChild(seg(r.purple,"var(--purple)")); sp.appendChild(seg(r.blue,"var(--blue)"));
+  card.appendChild(sp);
+  const leg=el("div","sleg");
+  [[t.red,r.red,"var(--red)"],[t.purple,r.purple,"var(--purple)"],[t.blue,r.blue,"var(--blue)"]].forEach(([n,v,c])=>{
+    const s=el("span"); const u=el("u"); u.style.background=c; s.appendChild(u);
+    s.appendChild(document.createTextNode(n+" "+v+"%")); leg.appendChild(s);
+  });
+  card.appendChild(leg);
+
+  const br=el("div","bigrow"), bl=el("div");
+  bl.appendChild(el("div","big", low ? "—" : cls[1]));
+  bl.appendChild(el("div","cap", low ? t.noJudge : t.exposure));
+  br.appendChild(bl);
+  br.appendChild(el("span","conf"+(low?" low":""), t.confidence+" "+r.conf+"%"));
+  card.appendChild(br);
+
+  const meta=el("div","meta");
+  const rows=[[t.colourClass,cls[0]],[t.method, r.model?t.mModel:t.mMeasured],[t.dyeArea, r.dyeFrac+"% "+t.ofFrame]];
+  if(r.drug) rows.push([t.storage,"≤ "+r.drug.th+"°C · "+t.sens[r.drug.s]]);
+  rows.forEach(([k,v])=>{ const d=el("div"); d.appendChild(el("dt",null,k)); d.appendChild(el("dd",null,v)); meta.appendChild(d); });
+  card.appendChild(meta);
+
+  let vd, key=null;
+  const mkV=(klass,icon,title,ps)=>{
+    const v=el("div","verdict "+klass), h=el("div","vh");
+    h.innerHTML='<svg viewBox="0 0 24 24">'+icon+'</svg>';
+    h.appendChild(el("h3",null,title)); v.appendChild(h);
+    ps.forEach(p=>v.appendChild(el("p",null,p)));
+    return v;
+  };
+  if(low) vd=mkV("v-none",ICONS.none,t.noJudge,[fill(t.noJudge1,{c:r.conf}),t.noJudge2]);
+  else if(!r.drug) vd=mkV("v-none",ICONS.none,t.noDrug,[fill(t.noDrugP,{r:cls[1]})]);
+  else {
+    key=verdictOf(r.minutes,r.drug.s); r.verdict=key;
+    const V=t.verd[key], km={ok:"v-ok",warn:"v-warn",doubt:"v-mid",bad:"v-bad"}[key];
+    const ic={ok:ICONS.ok,warn:ICONS.warn,doubt:ICONS.mid,bad:ICONS.bad}[key];
+    vd=mkV(km,ic,V[0],[V[1], dName(r.drug)+" — "+dGen(r.drug)+". "+t.why[r.drug.s]]);
+  }
+  card.appendChild(vd);
+  host.appendChild(card);
+
+  if(key){
+    const ac=el("div","card");
+    const h=el("h2",null,t.whatNow); h.style.cssText="font-size:15px;margin-bottom:12px"; ac.appendChild(h);
+    const ol=document.createElement("ol"); ol.className="acts";
+    actionsFor(key,r.drug.s).forEach(a=>ol.appendChild(el("li",null,a)));
+    ac.appendChild(ol); host.appendChild(ac);
+  }
+
+  const act=el("div","row");
+  const b1=el("button","btn ghost sm",t.listen); b1.onclick=()=>speak(low,r,cls,key);
+  const b2=el("button","btn ghost sm",t.saveLog);
+  b2.onclick=()=>{ S.log.unshift({...r,thumb:null}); S.log=S.log.slice(0,60); save(); renderLog(); b2.textContent=t.saved; b2.disabled=true; };
+  act.appendChild(b1); act.appendChild(b2); host.appendChild(act);
+
+  if(!low){
+    const tc=el("div","card"); tc.style.marginTop="12px";
+    const h=el("h2",null,t.addSample); h.style.cssText="font-size:13.5px;margin-bottom:4px;font-weight:500"; tc.appendChild(h);
+    const ch=el("div","chips");
+    ["z","s","l"].forEach(k=>{
+      const b=el("button","chip",t.cls[k][0]);
+      b.onclick=()=>{ S.samples.push({cls:k,feat:r.feat,ts:Date.now()}); save(); renderTrain();
+        ch.querySelectorAll("button").forEach(x=>x.disabled=true); b.textContent=t.added; };
+      ch.appendChild(b);
+    });
+    tc.appendChild(ch); host.appendChild(tc);
+  }
+
+  host.appendChild(el("p","disc",t.disc));
+  const again=el("button","btn",t.newScan); again.style.marginTop="14px";
+  again.onclick=()=>{ img=null; S.result=null; showScan("scanIdle"); };
+  host.appendChild(again);
+  showScan("scanResult"); $(".body").scrollTop=0;
+}
+
+function speak(low,r,cls,key){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    const t=T(); let s;
+    if(low) s=t.noJudge;
+    else if(!r.drug) s=fill(t.noDrugP,{r:cls[1]});
+    else { const V=t.verd[key];
+      s=dName(r.drug)+". "+V[0]+". "+V[1]+" "+t.speakNow+" "+actionsFor(key,r.drug.s).map((a,i)=>(i+1)+". "+a).join(" "); }
+    const u=new SpeechSynthesisUtterance(s); u.lang=t.code; u.rate=.92;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ===================== log ===================== */
+function renderLog(){
+  const t=T(), host=$("#logList"); host.innerHTML="";
+  if(!S.log.length){ host.appendChild(el("p","empty",t.logEmpty)); return; }
+  S.log.forEach(r=>{
+    const cls=t.cls[r.cls]||t.cls.z, V=r.verdict?t.verd[r.verdict]:null;
+    const col={ok:"var(--ok)",warn:"var(--warn)",doubt:"var(--mid)",bad:"var(--bad)"}[r.verdict]||"var(--ink-3)";
+    const it=el("div","item");
+    const d=el("div","dot"); d.style.background=col; it.appendChild(d);
+    const mini=el("div","mini");
+    [[r.red,"var(--red)"],[r.purple,"var(--purple)"],[r.blue,"var(--blue)"]].forEach(([w,c])=>{
+      const i=el("i"); i.style.width=w+"%"; i.style.background=c; mini.appendChild(i); });
+    it.appendChild(mini);
+    const tx=el("div","txt");
+    const nm = r.drug ? (LANG==="ar"?r.drug.n:(r.drug.e||r.drug.n)) : t.noDrugShort;
+    tx.appendChild(el("b",null,nm+" · "+(V?V[0]:cls[0])));
+    tx.appendChild(el("span",null,fmtTime(r.ts)+" · "+t.confidence+" "+r.conf+"%"));
+    it.appendChild(tx); it.appendChild(el("div","val",cls[0]));
+    host.appendChild(it);
+  });
+  for(let i=0;i<S.log.length-1;i++){
+    const a=S.log[i], b=S.log[i+1];
+    if(a.drug&&b.drug&&a.drug.n===b.drug.n&&a.minutes-b.minutes>5){
+      const n=el("p","hint",fill(t.bracket,{d:LANG==="ar"?a.drug.n:(a.drug.e||a.drug.n),a:fmtTime(b.ts),b:fmtTime(a.ts)}));
+      host.parentNode.appendChild(n); break;
+    }
+  }
+}
+$("#btnClearLog").onclick=()=>{ S.log=[]; save(); renderLog(); };
+
+/* ===================== calibration ===================== */
+function renderCalib(){
+  const t=T(), tb=$("#calibTable").querySelector("tbody"); tb.innerHTML="";
+  ["blueMin","purpMin","blueRef","purpRef"].forEach(k=>{
+    const [label,hint]=t.calF[k];
+    const tr=document.createElement("tr"), td1=document.createElement("td");
+    td1.appendChild(el("b",null,label));
+    const h=el("div",null,hint); h.style.cssText="font-size:11.5px;color:var(--muted);font-weight:300;margin-top:3px";
+    td1.appendChild(h);
+    const td2=document.createElement("td"); td2.style.width="86px";
+    const inp=document.createElement("input");
+    inp.type="number"; inp.min="0"; inp.max="100"; inp.value=S.cal[k];
+    inp.oninput=()=>{ S.cal[k]=+inp.value||0; save(); };
+    td2.appendChild(inp); tr.appendChild(td1); tr.appendChild(td2); tb.appendChild(tr);
+  });
+  const out=$("#fitOut"); out.innerHTML="";
+  t.calRef.forEach(([k,v])=>{ const d=el("div"); d.appendChild(el("dt",null,k)); d.appendChild(el("dd",null,v)); out.appendChild(d); });
+}
+$("#btnResetCalib").onclick=()=>{ S.cal={...DEFAULT_CAL}; save(); renderCalib(); };
+
+/* ===================== training ===================== */
+function renderTrain(){
+  const t=T(), cent=centroids(S.samples), keys=Object.keys(cent);
+  const st=$("#trainStats"); st.innerHTML="";
+  ["z","s","l"].forEach(k=>{
+    const d=el("div"); d.appendChild(el("dt",null,t.cls[k][0]));
+    d.appendChild(el("dd",null,String((cent[k]&&cent[k].count)||0))); st.appendChild(d);
+  });
+  const lo=$("#loo"); lo.innerHTML="";
+  if(S.samples.length<6||keys.length<2) lo.appendChild(el("p","empty",t.needSamples));
+  else{
+    const ids=["z","s","l"].filter(i=>cent[i]), mat={}; let hit=0;
+    ids.forEach(a=>{ mat[a]={}; ids.forEach(b=>mat[a][b]=0); });
+    S.samples.forEach((s,i)=>{
+      const p=classify(s.feat,S.samples.filter((_,j)=>j!==i)); if(!p) return;
+      if(mat[s.cls]&&mat[s.cls][p.cls]!==undefined) mat[s.cls][p.cls]++;
+      if(p.cls===s.cls) hit++;
+    });
+    const p=el("p","sub",fill(t.accuracy,{a:Math.round(100*hit/S.samples.length),n:S.samples.length}));
+    p.style.margin="0 0 6px"; lo.appendChild(p);
+    const tab=el("table","cm"), hr=document.createElement("tr");
+    hr.appendChild(el("th",null,t.truePred));
+    ids.forEach(b=>hr.appendChild(el("th",null,t.cls[b][0]))); tab.appendChild(hr);
+    ids.forEach(a=>{
+      const tr=document.createElement("tr"); tr.appendChild(el("th",null,t.cls[a][0]));
+      ids.forEach(b=>tr.appendChild(el("td", a===b?"hit":(mat[a][b]?"miss":""), String(mat[a][b]))));
+      tab.appendChild(tr);
+    });
+    lo.appendChild(tab);
+  }
+  const sl=$("#sampleList"); sl.innerHTML="";
+  if(!S.samples.length) sl.appendChild(el("p","empty",t.noSamples));
+  else S.samples.slice().reverse().slice(0,20).forEach(s=>{
+    const it=el("div","item"), mini=el("div","mini");
+    [[s.feat[0],"var(--red)"],[s.feat[1],"var(--purple)"],[s.feat[2],"var(--blue)"]].forEach(([w,c])=>{
+      const i=el("i"); i.style.width=w+"%"; i.style.background=c; mini.appendChild(i); });
+    it.appendChild(mini);
+    const tx=el("div","txt");
+    tx.appendChild(el("b",null,t.cls[s.cls][0]));
+    tx.appendChild(el("span",null,t.red+" "+s.feat[0]+"% · "+t.purple+" "+s.feat[1]+"% · "+t.blue+" "+s.feat[2]+"%"));
+    it.appendChild(tx); it.appendChild(el("div","val",fmtTime(s.ts)));
+    sl.appendChild(it);
+  });
+}
+$("#btnClearSamples").onclick=()=>{ S.samples=[]; save(); renderTrain(); };
+
+load(); applyLang();
+</script>
+</body>
+</html>
